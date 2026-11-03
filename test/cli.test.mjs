@@ -29,7 +29,7 @@ test('validate exit codes', () => {
   const r = run(['validate', bad]);
   assert.equal(r.code, 2);
   const j = lastJson(r.out);
-  assert.ok(j.errors.length >= 4);
+  assert.ok(j.errors.length >= 3); // seller, buyer, items (number and date have defaults)
 });
 
 test('init + tool bridge as the Opscode app calls it', () => {

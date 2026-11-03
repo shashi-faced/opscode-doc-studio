@@ -33,7 +33,7 @@ export const TEMPLATES = {
     kind: 'document', desc: 'GST tax invoice (or plain invoice without GSTIN). The engine computes all totals, CGST/SGST or IGST, round-off and amount in words.',
     defaults: { output: ['pdf'] }, example: 'invoice.json',
     fields: {
-      number: R(S('invoice number, e.g. INV-2026-041')), date: R({ t: 'date', desc: 'invoice date' }), due: { t: 'date', desc: 'due date' },
+      number: S('invoice number, e.g. INV-2026-041 (default: generated)'), date: { t: 'date', desc: 'invoice date (default: today)' }, due: { t: 'date', desc: 'due date' },
       seller: R({ t: 'object', desc: 'your business', fields: PARTY }), buyer: R({ t: 'object', desc: 'customer', fields: PARTY }),
       place_of_supply: S('state where goods/services are supplied (default: buyer state)'),
       items: R({ t: 'array', desc: 'line items', fields: ITEM }),
@@ -50,7 +50,7 @@ export const TEMPLATES = {
   receipt: {
     kind: 'document', desc: 'Payment receipt with amount in words.', defaults: { output: ['pdf'] }, example: 'receipt.json',
     fields: {
-      number: R(S('receipt number')), date: R({ t: 'date', desc: 'date received' }),
+      number: S('receipt number (default: generated)'), date: { t: 'date', desc: 'date received (default: today)' },
       from: R(S('who paid')), amount: R({ t: 'money', desc: 'amount received' }), for: R(S('what the payment is for')),
       mode: S('Cash, UPI, Cheque, Bank transfer'), reference: S('transaction / cheque number'),
       seller: R({ t: 'object', desc: 'your business', fields: PARTY }), signature: SIGNATURE,

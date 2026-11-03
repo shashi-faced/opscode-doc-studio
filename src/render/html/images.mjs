@@ -91,8 +91,9 @@ ${spec.cta ? `<div class="cta" data-path="cta">${inline(spec.cta)}</div>` : spec
 .offer-main{flex:1;min-height:0;display:flex;flex-direction:${row ? 'row' : 'column'};align-items:${row ? 'center' : 'flex-start'};gap:${U(4)};justify-content:center}
 .burst{flex:none;width:${U(shape === 'tall' ? 46 : 36)};height:${U(shape === 'tall' ? 46 : 36)};border-radius:50%;background:radial-gradient(circle,var(--accent) 60%,color-mix(in srgb,var(--accent) 60%,#fff) 61% 64%,var(--accent) 65%);display:flex;align-items:center;justify-content:center;transform:rotate(-10deg);box-shadow:0 0 0 ${U(1.4)} color-mix(in srgb,var(--accent) 30%,transparent),0 ${U(1.5)} ${U(5)} rgba(0,0,0,.3)}
 .burst-in{font-family:var(--font-display);font-weight:800;font-size:${U(11)};line-height:.95;text-align:center;color:var(--on-accent);width:78%;height:62%;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.offer-text{display:flex;flex-direction:column;gap:${U(2)};min-width:0;min-height:0}
-.offer-text .headline{font-size:${U(8.4)};max-height:${U(44)}}
+.offer-text{display:flex;flex-direction:column;gap:${U(2)};min-width:0;min-height:0;${row ? '' : 'flex:1 1 auto;'}}
+.offer-text .headline{font-size:${U(8.4)};max-height:${U(44)};flex:0 1 auto;min-height:0}
+.offer-text .sub,.offer-text .validity{flex:none}
 .validity{display:inline-flex;align-items:center;gap:${U(1)}}.validity svg{width:${U(3.6)};height:${U(3.6)}}
 .offer-photo{flex:0 1 ${U(34)}}
 .lights{position:absolute;top:0;left:0;right:0;height:${U(5)}}.lights span{position:absolute;top:${U(1.5)};width:${U(2)};height:${U(2.8)};border-radius:50% 50% 45% 45%;background:var(--accent);box-shadow:0 0 ${U(2)} var(--accent)}

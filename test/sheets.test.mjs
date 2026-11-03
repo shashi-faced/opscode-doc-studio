@@ -17,14 +17,23 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ex = (n) => validateFile(path.join(ROOT, 'examples', `${n}.json`)).spec;
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'docstudio-sheets-'));
 
-test('budget: positions, compiled formulas and computed totals', () => {
-  const m = buildWorkbook(ex('budget')).sheets[0];
-  assert.equal(m.headerRow, 4); // title, subtitle, blank, header
-  assert.equal(m.firstRow, 5);
-  assert.equal(m.formulas[0].difference, 'C5 - D5');
-  assert.equal(m.rows[3].difference, -1650);
-  assert.deepEqual(Object.fromEntries(Object.entries(m.totals).map(([k, t]) => [k, t.value])), { planned: 188500, actual: 199070, difference: -10570 });
-  assert.equal(m.totals.planned.formula, 'SUM(C5:C12)');
+test('budget: summary of income, expenses and balance; income and expenses never summed together', () => {
+  const [summary, income, expenses] = buildWorkbook(ex('budget')).sheets;
+  assert.deepEqual([summary.name, income.name, expenses.name], ['Summary', 'Income', 'Expenses']);
+  assert.equal(summary.headerRow, 4); // title, subtitle, blank, header
+  assert.deepEqual(income.totals.planned.value, 110000);
+  assert.deepEqual(Object.fromEntries(Object.entries(expenses.totals).map(([k, t]) => [k, t.value])), { planned: 78500, actual: 82070, difference: -3570 });
+  assert.equal(expenses.formulas[0].difference, 'B2 - C2');
+  // Live cell formulas in the summary: totals from the other sheets and the balance.
+  assert.deepEqual(summary.rows.map((r) => [r.planned, r.actual]), [[110000, 117000], [78500, 82070], [31500, 34930]]);
+  assert.equal(summary.formulas[2].planned, "SUM('Income'!B2:B3) - SUM('Expenses'!B2:B7)");
+});
+
+test('cell formulas: a row value starting with "=" is a live formula, checked like column formulas', () => {
+  const ok = validateSpec({ template: 'custom-sheet', title: 'x', sheets: [{ name: 'S', columns: [{ key: 'item' }, { key: 'amount', type: 'money' }], rows: [{ item: 'A', amount: 10 }, { item: 'B', amount: 5 }, { item: 'Left', amount: '=[amount:sum] * 2' }] }] });
+  assert.ok(ok.ok, JSON.stringify(ok.errors));
+  const bad = validateSpec({ template: 'custom-sheet', title: 'x', sheets: [{ name: 'S', columns: [{ key: 'item' }, { key: 'amount', type: 'money' }], rows: [{ item: 'A', amount: '=[amout] + 1' }] }] });
+  assert.match(JSON.stringify(bad.errors), /did you mean \[amount\]/);
 });
 
 test('no stored formula starts with "=" (Excel would report a broken file)', () => {
@@ -85,7 +94,7 @@ test('spreadsheet PDF and a chart image in the xlsx', { skip: findChrome() ? fal
   assert.deepEqual(r.issues.filter((i) => i.severity === 'error'), []);
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(path.join(dir, 'budget.xlsx'));
-  assert.equal(wb.worksheets[0].getImages().length, 1);
+  assert.equal(wb.getWorksheet('Expenses').getImages().length, 1);
   assert.ok(fs.statSync(path.join(dir, 'budget.pdf')).size > 5000);
 });
 

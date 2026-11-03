@@ -122,6 +122,20 @@ export function normalizeSpec(input, warnings = []) {
     if (resolved) spec.theme = resolved; else delete spec.theme;
   }
   spec.theme ||= template.defaults?.theme || DEFAULTS.theme;
+  // "gst": true means "this is a GST invoice"; the rates are on the items.
+  if (['invoice', 'quotation', 'proposal'].includes(spec.template) && typeof spec.gst === 'boolean') {
+    const items = Array.isArray(spec.items) ? spec.items : [];
+    if (spec.gst === false) { spec.gst = 0; warn('gst', 'false changed to 0 (no GST)'); }
+    else if (items.length && items.every((it) => it && it.gst !== undefined && it.gst !== null && it.gst !== '')) { delete spec.gst; warn('gst', 'true ignored: every item has its own GST rate'); }
+  }
+  // Invoices, quotations and receipts work without a number or date: today, and a generated number.
+  const PREFIX = { invoice: 'INV', quotation: 'QT', receipt: 'RCPT' };
+  if (PREFIX[spec.template]) {
+    const today = new Date();
+    const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    if (spec.date === undefined || spec.date === null || spec.date === '') { spec.date = iso; warn('date', `not given; today (${iso}) is used`); }
+    if (spec.number === undefined || spec.number === null || spec.number === '') { spec.number = `${PREFIX[spec.template]}-${String(spec.date).replace(/-/g, '').slice(0, 8)}-01`; warn('number', `not given; "${spec.number}" is used (change it if you have your own numbering)`); }
+  }
   if (typeof spec.brand === 'string') { spec.brand = { name: spec.brand }; warn('brand', 'string changed to { name }'); }
   if (isObj(spec.brand)) {
     renameField(spec.brand, 'color', ['colour', 'primary', 'primary_color', 'main_color'], warn, 'brand');
@@ -174,7 +188,10 @@ export function normalizeSpec(input, warnings = []) {
   }
   if (spec.kind === 'presentation' && spec.slides !== undefined && !fields.slides) spec.slides = normalizeSlides(spec.slides, warn);
   if (spec.kind === 'spreadsheet') {
-    if (template.columns) {
+    if (spec.template === 'budget' && Array.isArray(spec.rows) && spec.rows.length) {
+      spec.sheets = budgetSheets(spec, template);
+      delete spec.rows; delete spec.chart;
+    } else if (template.columns) {
       // Column-based templates become one sheet; the model only gave rows.
       const rows = spec.rows ?? [];
       spec.sheets = [{ name: sheetTitle(spec), columns: structuredClone(template.columns), rows, totals: template.totals ? { ...template.totals } : undefined, freeze: true, filter: true, ...(spec.chart !== undefined ? { chart: spec.chart } : {}) }];
@@ -204,6 +221,32 @@ export function resolveTemplateName(t) {
     }
   }
   return closest(t, Object.keys(TEMPLATES));
+}
+
+/**
+ * Budget rows → Summary (income, expenses, balance), Income and Expenses sheets, so totals
+ * never add income and expenses together. All summary cells are live formulas.
+ */
+function budgetSheets(spec, template) {
+  const keys = template.columns.map((c) => c.key);
+  const rows = spec.rows.map((r) => (Array.isArray(r) ? Object.fromEntries(keys.map((k, i) => [k, r[i]])) : isObj(r) ? r : {}));
+  const isIncome = (r) => /income|salary|earning|revenue|आय|interest|rent received|bonus/i.test(String(r.type ?? '')) && !/expense|spend/i.test(String(r.type ?? ''));
+  const income = rows.filter(isIncome), expenses = rows.filter((r) => !isIncome(r));
+  const col = (key, header, type, extra = {}) => ({ key, header, type, ...extra });
+  const base = [col('category', 'Category', 'text'), col('planned', 'Planned', 'money'), col('actual', 'Actual', 'money')];
+  const strip = (r) => ({ category: r.category ?? r.name ?? '', planned: r.planned, actual: r.actual, ...(r.note ? { note: r.note } : {}) });
+  const chart = spec.chart && typeof spec.chart === 'object' ? { ...spec.chart, labels: 'category' } : undefined;
+  const sheets = [];
+  if (income.length) {
+    sheets.push({ name: 'Summary', columns: [col('item', 'Item', 'text'), col('planned', 'Planned', 'money'), col('actual', 'Actual', 'money')], freeze: false, filter: false, rows: [
+      { item: 'Total income', planned: '=[Income!planned:sum]', actual: '=[Income!actual:sum]' },
+      { item: 'Total expenses', planned: '=[Expenses!planned:sum]', actual: '=[Expenses!actual:sum]' },
+      { item: 'Balance (income − expenses)', planned: '=[Income!planned:sum] - [Expenses!planned:sum]', actual: '=[Income!actual:sum] - [Expenses!actual:sum]' },
+    ] });
+    sheets.push({ name: 'Income', columns: [...base, col('difference', 'More / less than planned', 'money', { formula: '[actual] - [planned]', conditional: 'negative-red' })], rows: income.map(strip), totals: { planned: 'sum', actual: 'sum', difference: 'sum' }, freeze: true, filter: true });
+  }
+  sheets.push({ name: 'Expenses', columns: [...base, col('difference', 'Saved (+) / over (−)', 'money', { formula: '[planned] - [actual]', conditional: 'negative-red' })], rows: expenses.map(strip), totals: { planned: 'sum', actual: 'sum', difference: 'sum' }, freeze: true, filter: true, ...(chart ? { chart } : {}) });
+  return sheets;
 }
 
 function sheetTitle(spec) {
@@ -572,6 +615,13 @@ export function normalizeSlides(value, warn) {
     if (typeof sl.people === 'string') sl.people = splitList(sl.people);
     if (Array.isArray(sl.people)) sl.people = sl.people.map((x) => (isObj(x) ? { name: String(x.name ?? ''), role: x.role ?? x.title ?? x.designation, image: x.image ?? x.photo } : { name: String(x) }));
     if (Array.isArray(sl.options)) sl.options = sl.options.map((x) => (isObj(x) ? { name: String(x.name ?? x.title ?? ''), points: Array.isArray(x.points ?? x.bullets ?? x.features) ? (x.points ?? x.bullets ?? x.features) : splitList(x.points ?? x.bullets ?? x.features ?? ''), highlight: x.highlight } : { name: String(x), points: [] }));
+    // Both columns starting with a short title ("Risks" / "Next steps"): that is the column heading.
+    const headingLike = (x) => typeof x === 'string' && x.length <= 28 && x.trim().split(/\s+/).length <= 3 && !/[.,;:!?]$/.test(x.trim());
+    if (Array.isArray(sl.left) && Array.isArray(sl.right) && sl.left.length > 1 && sl.right.length > 1 && headingLike(sl.left[0]) && headingLike(sl.right[0])) {
+      sl.left = { heading: sl.left[0], bullets: sl.left.slice(1) };
+      sl.right = { heading: sl.right[0], bullets: sl.right.slice(1) };
+      warn(`${p}.left`, 'first items used as the column headings');
+    }
     for (const side of ['left', 'right']) {
       if (typeof sl[side] === 'string') sl[side] = { text: sl[side] };
       else if (Array.isArray(sl[side])) sl[side] = { bullets: sl[side] };
@@ -642,8 +692,14 @@ export function normalizeSheets(value, warn) {
         } else if (isObj(r)) {
           for (const [k, v] of Object.entries(r)) {
             const ci = findColumn(sh.columns, k);
+            const fm = /^(.+?)[_\s-]?formula$/i.exec(k);
+            const fi = fm && typeof v === 'string' ? findColumn(sh.columns, fm[1]) : -1;
             if (ci >= 0) row[sh.columns[ci].key] = v;
-            else warn(`${p}.rows[${ri}].${k}`, 'no such column; ignored');
+            else if (fi >= 0) {
+              // "amount_formula": "[Sales!gst:sum]" → this row's own formula for the amount column.
+              row[sh.columns[fi].key] = `=${v.trim().replace(/^=/, '')}`;
+              warn(`${p}.rows[${ri}].${k}`, `used as this row's formula for [${sh.columns[fi].key}] (write it as "${sh.columns[fi].key}": "=${v.trim().replace(/^=/, '')}")`);
+            } else warn(`${p}.rows[${ri}].${k}`, 'no such column; ignored');
           }
         } else return null;
         for (const c of sh.columns) if (row[c.key] !== undefined) row[c.key] = cellValue(row[c.key], c, `${p}.rows[${ri}].${c.key}`, warn);

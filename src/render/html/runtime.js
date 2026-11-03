@@ -203,7 +203,11 @@
       const cb = canvas.getBoundingClientRect();
       canvas.querySelectorAll('[data-path]').forEach((el) => {
         const r = el.getBoundingClientRect();
-        if (r.width && (r.right > cb.right + 2 || r.bottom > cb.bottom + 2 || r.left < cb.left - 2 || r.top < cb.top - 2)) issue('error', el.dataset.path, 'goes outside the image', 'shorten this text');
+        if (r.width && (r.right > cb.right + 2 || r.bottom > cb.bottom + 2 || r.left < cb.left - 2 || r.top < cb.top - 2)) { issue('error', el.dataset.path, 'goes outside the image', 'shorten this text'); return; }
+        // Squeezed by the layout: the text is there but (partly) hidden inside its own box.
+        if (el.hasAttribute('data-fit') || !el.textContent.trim()) return;
+        const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+        if (el.scrollHeight - el.clientHeight > Math.max(4, fs * 0.5) && getComputedStyle(el).overflow !== 'visible') issue('error', el.dataset.path, r.height < fs ? 'has no room and is not shown' : 'is cut off (not enough room)', 'shorten this text or the headline, or remove a field');
       });
     }
   }

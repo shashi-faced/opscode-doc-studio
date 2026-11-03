@@ -46,10 +46,17 @@ function formatIssues(r) {
     lines.push(`${r.errors.length} error(s). Fix each one with edit_file, then call doc_validate again:`);
     r.errors.forEach((e, i) => lines.push(`${i + 1}. ${e.path || '(spec)'}: ${e.problem}. FIX: ${e.fix}`));
   }
-  if (r.warnings?.length) {
-    lines.push(`${r.warnings.length} note(s) (already handled, no action needed unless you disagree):`);
-    r.warnings.slice(0, 12).forEach((w) => lines.push(`- ${w.path || '(spec)'}: ${w.message}`));
-    if (r.warnings.length > 12) lines.push(`- … ${r.warnings.length - 12} more`);
+  // Placeholders and copied sample data need the user's real details; other warnings are informational.
+  const ask = (r.warnings || []).filter((w) => /ask the user/.test(w.message));
+  const notes = (r.warnings || []).filter((w) => !/ask the user/.test(w.message));
+  if (ask.length) {
+    lines.push(`${ask.length} detail(s) to get from the user before rendering (ask_question once for all of them, or remove these fields):`);
+    ask.slice(0, 12).forEach((w) => lines.push(`- ${w.path || '(spec)'}: ${w.message.replace(/; ask the user.*$/, '')}`));
+  }
+  if (notes.length) {
+    lines.push(`${notes.length} note(s) (already handled, no action needed unless you disagree):`);
+    notes.slice(0, 12).forEach((w) => lines.push(`- ${w.path || '(spec)'}: ${w.message}`));
+    if (notes.length > 12) lines.push(`- … ${notes.length - 12} more`);
   }
   return lines.join('\n');
 }

@@ -15,7 +15,7 @@ The HTML engine comes first because it powers PDFs, images, slide PDFs, chart im
 | **P6** QA + previews ✅ | All checks in 04, contact sheets, optional LibreOffice real preview | M | Each check has a failing fixture that produces the right fix hint |
 | **P7** Read / convert ✅ | `doc_read` (xlsx/csv/docx/pptx/pdf), `doc_convert`, DOCX/PPTX placeholder fill, pdf-lib merge/split/stamp, pdfjs bundle | M | Round-trip tests: read → spec → render keeps all text/tables |
 | **P8** ✅ App + release | File cards, open types, safe tools, catalog entry, GitHub repo + tag, in-app install test | S | Install from Store, render each kind, cards open files |
-| **P9** Free-model eval | Run the 8 prompts in 08, tune examples/normaliser/errors | M | Targets in 08 met |
+| **P9** Free-model eval ✅ | Run the 8 prompts in 08, tune examples/normaliser/errors | M | Targets in 08 met |
 
 ### Releases
 
@@ -59,3 +59,35 @@ Run in an isolated scratch folder with `npm install --ignore-scripts`.
 | 2026-11-03 | P6 done: QA checks with exact fixes, each covered by a failing fixture (test/qa.test.mjs): text overflow, block taller than a page, table wider than the page (column count, landscape/compact advice), images that cannot load, fonts that fail to load, near-empty pages, heading alone at a page bottom or on its own page (also kept automatically by the paginator), slide elements outside the slide (decorations excluded), slides continued on extra slides (note), formula division by zero (Excel #DIV/0!, with an IF() fix naming the column) and formulas the engine cannot pre-calculate, invoice totals typed by the model compared with the engine ("you wrote ₹8,500 but the items add up to ₹8,680", per-item qty × rate too), too-light brand colours. doc_preview of a spreadsheet now includes a text summary (sheets, columns, first rows, totals) for small models. Optional real-app preview (doc_preview real:true / `preview --real`): builds the Word/PowerPoint/Excel files, opens them in LibreOffice with a private profile, thumbnails the pages and flags page-count differences (≈3 s per file). All 25 examples preview with no issues (no false alarms). 61 tests pass. Next: P7 read/convert. |
 | 2026-11-03 | P7 done. doc_read: Word (headings by style or outline, bold/italic, links, nested lists by numbering format, tables with ₹ money columns, images saved next to the draft, content controls, TOC skipped), PowerPoint (slide order, placeholders or plain text boxes: title by position and size, footers and slide numbers dropped, column reading order, native chart data, tables, pictures, speaker notes → layouts), Excel (merged title cells, header row detection, number formats → money/percent, same-row formulas translated to named formulas like [qty] * [rate], totals row → totals), CSV (quotes, BOM, delimiter detection, Indian dates), PDF (pdf.js inside Chrome, text rebuilt into lines and columns per page, scanned-PDF detection), Markdown (now with tables and code fences), HTML (read in Chrome, scripts off), images (size). Output is paged (pages, sheet, max_chars) and a draft spec is saved next to the file; every draft validates and renders. doc_convert: md/txt/html/docx/pptx/xlsx/csv/pdf → pdf/docx/md/txt/png/xlsx/csv/pptx via read → spec → render; Office → PDF exactly through LibreOffice when installed (private profile); HTML → PDF/PNG as the browser shows it; PNG/JPG/WebP conversion with resize and quality; images → one A4 PDF; PDF → page images; PDF merge, keep pages, page numbers, watermark (pdf-lib). Template filling: doc_render with { template_file, fields } replaces {{placeholders}} in the user's own docx/pptx/xlsx, also when Word splits them across runs, in headers/footers/tables/notes, with line breaks; reports missing and unused fields; optional PDF. doc_capture: web page or local app → full-page PNG/JPG or PDF. New pieces: own zip reader/writer, small XML parser, pdf.js 5.7.284 bundled for Chrome (vendor/pdf.browser.js, 1.5 MB, loaded only for PDFs). 74 tests pass. Next: P8 app integration and release. |
 | 2026-11-03 | P8 done: released v0.1.0 on github.com/shashi-faced/opscode-doc-studio (tag archive 1.7 MB; installed size 19 MB with playwright-core). App: Agent Store entry doc-studio (category docs, tag tarball); package tools' files[] pass through to the chat as file cards (type icon or first-page thumbnail, pages, size, path, Open, Show in folder; images inline; more than 8 folded); open_local_file allows docx/xlsx/pptx/odt/ods/odp/html (macro formats stay blocked) and opens through explorer.exe on Windows instead of cmd /C start; doc_templates/doc_validate/doc_preview/doc_read need no approval in Ask mode. doctor checks pdf.js. Verified: the app's install script against the published release, all 7 tools from the installed copy. Not yet verified by clicking: Store install and file cards inside the desktop app. Next: P9 free-model evaluation. |
+| 2026-11-03 | P9 done (eval log below). 81 tests pass. Released as v0.1.1. |
+
+## Free-model evaluation (P9, 2026-11-03)
+
+Setup: the gateway's dynamic route, as the agent sees it: agent instructions + `doc_templates` catalog → template choice; agent instructions + template guide + request → spec; then the real `doc_validate` / `doc_preview` / `doc_render`. Model: **LongCat-2.0**. Nemotron 3.5 Lightning (free) could not be scored: it spends the whole reply budget on visible reasoning and times out.
+
+| # | Task | Template picked | First spec | Repair rounds (after fixes) | Result |
+|---|---|---|---|---|---|
+| 1 | GST invoice, 5 items, 12% + 18% | invoice ✓ | valid | 0 | ₹13,678, CGST+SGST correct |
+| 2 | Fresher resume, Word + PDF | resume ✓ | valid | 0 | 1 page, no issues |
+| 3 | 8-slide pitch deck with growth chart | pitch-deck ✓ | valid | 0 | 8 slides, chart, no issues |
+| 4 | Household budget | budget ✓ | valid | 0 | totals were wrong (engine) → fixed |
+| 5 | Diwali offer post, Hindi + English | offer ✓ | valid | 0 | subhead/validity hidden (engine) → fixed |
+| 6 | Attendance, 30 students | attendance ✓ | ```json fence | 0 (was 1) | fence now stripped |
+| 7 | Certificate of participation | certificate ✓ | valid | 0 | no issues |
+| 8 | Summarise a PDF into 5 slides | custom-deck ✓ | valid | 0 | real figures, nothing invented |
+| + | Sales sheet + Summary sheet | custom-sheet | invented `amount_formula` | 0 (with new guide) | summary showed sales as GST (engine) → fixed |
+
+Against the targets in 08: template choice 8/8; valid spec within 2 rounds 100% (all 0 after fixes); files rendered 100%; no QA errors in final previews; maths correct 100% after the budget fix; 5 tool calls per task (templates, write, validate, preview, render); free model, so no cost.
+
+Problems found and fixed:
+1. **Budget totals added income and expenses together** (₹1,27,700 "planned"). Budgets are now Summary (total income, total expenses, balance) + Income + Expenses sheets, all live formulas; LibreOffice recalculation matches.
+2. **Image text squeezed to zero height** (offer subhead and validity silently missing, also in the shipped example). Layout fixed; new check reports any image text that is cut off or not shown.
+3. **Per-row formulas** were impossible, so summary sheets showed the same total on every row. New: a cell value "=…" is that cell's own formula (overrides the column formula); `<column>_formula` row fields are converted; a column formula made only of whole-column totals is warned; the guide shows the summary pattern.
+4. **Spec inside a ```json fence** failed to parse. Fences and surrounding text are stripped.
+5. **Leftover placeholders** ("[Add contact details]", "Your GSTIN") and **the example's sample details** (its phone, bank account, IFSC) were printed silently. Both are now listed by doc_validate as "details to get from the user".
+6. **"gst": true** (meaning "this is a GST invoice") was an error; now ignored when every item has a rate (false = 0%).
+7. **Invoice number and date** made the model ask needless questions; they now default (today, INV-YYYYMMDD-01) with a note.
+8. **Two-column slides**: column titles written as bullets; short first items now become headings and the guide documents { heading, bullets }.
+9. **Agent instructions**: never invent details or keep sample values; make the document with what is known; ask once, only for details the document cannot be right without.
+
+Known limits: models still add plausible extras (LinkedIn URLs, internship dates) when not told; the warnings cover placeholders and sample data but not every invention. Logo initials in a PDF are read as text ("OT Opscode Technologies"). Only one model could be scored this round; rerun with 2–3 more free models when the gateway route allows.

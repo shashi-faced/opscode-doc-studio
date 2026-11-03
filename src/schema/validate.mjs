@@ -2,10 +2,11 @@
 // concrete fix. Warnings never block rendering.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { BLOCK_TYPES, CHART_TYPES, SLIDE_LAYOUTS, SLIDE_COMMON, LIMITS, TOP_FIELDS, BRAND_FIELDS, COLUMN_TYPES, TOTAL_FUNCS, CALLOUT_TONES, CONDITIONALS } from './spec.mjs';
 import { normalizeSpec } from './normalize.mjs';
 import { TEMPLATES, templateFields } from '../templates/index.mjs';
-import { checkFormula, formulaOrder, closest } from '../layout/formula.mjs';
+import { checkFormula, formulaOrder, closest, parseRefs } from '../layout/formula.mjs';
 import { resolveState, checkGstin, computeInvoice, parseNumber, formatMoney } from '../layout/locale.mjs';
 import { monthIndex } from '../render/sheets/model.mjs';
 
@@ -14,8 +15,14 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const short = (v) => { const s = JSON.stringify(v); return s && s.length > 60 ? `${s.slice(0, 57)}...` : s; };
 
 /** Read a spec file, tolerating // comments and trailing commas (small models write both). */
+const EXAMPLES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'examples');
+
 export function loadSpec(file) {
-  const raw = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
+  let raw = fs.readFileSync(file, 'utf8').replace(/^﻿/, '').trim();
+  // Models sometimes write the spec inside a markdown ```json fence, or with a line of text around it.
+  const fence = /```[\w-]*\s*\n([\s\S]*?)\n?\s*```/.exec(raw);
+  if (fence) raw = fence[1].trim();
+  else if (!raw.startsWith('{') && raw.includes('{')) raw = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
   try { return JSON.parse(raw); } catch {
     return JSON.parse(stripJsonNoise(raw));
   }
@@ -90,7 +97,52 @@ export function validateSpec(input, { baseDir = process.cwd() } = {}) {
   if (spec.template === 'attendance' && spec.year !== undefined && !(isNum(spec.year) && spec.year > 1999 && spec.year < 2101)) err('year', `"${spec.year}" is not a year`, 'write a year like 2026');
   if (spec.template === 'attendance') checkAttendance(spec, { err, warn });
 
+  checkLeftovers(spec, warn);
   return { ok: errors.length === 0, errors, warnings, spec };
+}
+
+// ── Placeholders and copied sample data ──────────────────────────────────
+
+const PLACEHOLDER = [
+  /^\s*[[<{(]\s*(add|your|enter|insert|fill|put|type|replace|tbd|todo)\b[^\]>})]*[\]>})]\s*$/i,
+  /[[<]\s*(add|enter|insert|fill in|replace)\s[^\]>]{2,60}[\]>]/i,
+  /^\s*(your|buyer|customer|client|seller|company|recipient)('s)?\s+(gstin|gst number|name|company|address|phone|mobile|email|contact|account( number)?|ifsc|upi( id)?|pan|website|logo|signature)\b/i,
+  /\b(x{4,}|lorem ipsum|tbd|to be decided|placeholder)\b/i,
+];
+const SENSITIVE = /^(gstin|account|ifsc|upi|phone|email|pan|website|mobile)$/i;
+const exampleCache = {};
+
+/** Leaf strings of a spec with their paths. */
+function* leaves(v, p = '') {
+  if (typeof v === 'string') yield [p, v];
+  else if (Array.isArray(v)) for (let i = 0; i < v.length; i++) yield* leaves(v[i], `${p}[${i}]`);
+  else if (isObj(v)) for (const [k, x] of Object.entries(v)) if (!['template', 'output', 'theme', 'kind', 'file', 'locale', 'currency'].includes(k)) yield* leaves(x, p ? `${p}.${k}` : k);
+}
+
+/**
+ * Text left as a placeholder ("[Add contact details]", "Your GSTIN") would be printed in the
+ * file, and details copied from the template example (its bank account, GSTIN, phone) are
+ * someone else's. Both are warnings: the model should ask the user or remove the field.
+ */
+function checkLeftovers(spec, warn) {
+  for (const [p, v] of leaves(spec)) {
+    if (v.length < 120 && PLACEHOLDER.some((re) => re.test(v))) warn(p, `"${v}" looks like a placeholder and will be printed as written; ask the user for the real value (ask_question) or remove the field`);
+  }
+  const ex = TEMPLATES[spec.template]?.example;
+  if (!ex) return;
+  if (!(ex in exampleCache)) {
+    try { exampleCache[ex] = JSON.parse(fs.readFileSync(path.join(EXAMPLES_DIR, ex), 'utf8')); } catch { exampleCache[ex] = null; }
+  }
+  // The example itself (same business/person) is not a copy of someone else's details.
+  const who = (o) => [o?.brand?.name, o?.seller?.name, o?.name, o?.recipient, o?.from?.name].filter(Boolean).map((x) => String(x).toLowerCase());
+  if (who(spec).some((n) => who(exampleCache[ex]).includes(n))) return;
+  const sample = new Map();
+  for (const [p, v] of leaves(exampleCache[ex] || {})) { const key = p.split('.').pop().replace(/\[\d+\]$/, ''); if (SENSITIVE.test(key) && v.length > 3) sample.set(v.trim().toLowerCase(), key); }
+  if (!sample.size) return;
+  for (const [p, v] of leaves(spec)) {
+    const key = p.split('.').pop().replace(/\[\d+\]$/, '');
+    if (SENSITIVE.test(key) && sample.has(v.trim().toLowerCase())) warn(p, `"${v}" is the template example's sample ${sample.get(v.trim().toLowerCase())}, not the user's; ask the user for the real one or remove it`);
+  }
 }
 
 // ── Template fields ───────────────────────────────────────────────────────
@@ -257,11 +309,22 @@ function checkSheets(sheets, ctx) {
       if (c.formula) for (const pr of checkFormula(c.formula, { columns: sh.columns, sheetName: sh.name, sheets: all, selfKey: c.key })) ctx.err(`${cp}.formula`, pr.problem, pr.fix);
       if (c.conditional && !CONDITIONALS.includes(c.conditional)) ctx.err(`${cp}.conditional`, `unknown "${c.conditional}"`, `use one of: ${CONDITIONALS.join(', ')}`);
     });
+    // A column formula made only of whole-column totals gives every row the same number.
+    if (Array.isArray(sh.rows) && sh.rows.length > 1) for (const c of sh.columns) {
+      if (!c.formula) continue;
+      const refs = parseRefs(c.formula);
+      const rowsUsingIt = sh.rows.filter((r) => !(typeof r?.[c.key] === 'string' && /^=/.test(r[c.key])));
+      if (refs.length && refs.every((r) => r.agg) && rowsUsingIt.length > 1) ctx.warn(`${p}.columns.${c.key}`, `every row gets the same value from "${c.formula}". For a different total on each row, remove the column formula and give each row its own, e.g. "${c.key}": "=${c.formula}" in one row and "${c.key}": "=[…:sum]" in the next`);
+    }
     try { formulaOrder(sh.columns); } catch (e) { ctx.err(`${p}.columns`, e.message, 'make one of these columns a plain value instead of a formula'); }
     if (!Array.isArray(sh.rows)) ctx.err(`${p}.rows`, 'no rows', 'add "rows": [ … ] (a list of rows; each row is a list of cells or an object with column keys)');
     else sh.rows.forEach((r, ri) => {
       for (const c of sh.columns) {
         const v = r[c.key];
+        if (typeof v === 'string' && /^=\s*\S/.test(v)) {
+          for (const pr of checkFormula(v.trim().slice(1), { columns: sh.columns, sheetName: sh.name, sheets: all, selfKey: c.key })) ctx.err(`${p}.rows[${ri}].${c.key}`, pr.problem, pr.fix);
+          continue;
+        }
         if (v === undefined || v === null || v === '' || c.formula) continue;
         if (['number', 'money', 'percent'].includes(c.type) && !isNum(v)) ctx.err(`${p}.rows[${ri}].${c.key}`, `"${v}" is not a number`, `write a plain number in the "${c.header}" column`);
         if (c.type === 'checkbox' && typeof v !== 'boolean') ctx.warn(`${p}.rows[${ri}].${c.key}`, `"${v}" is not yes/no; shown as text`);
@@ -311,13 +374,13 @@ function checkInvoice(spec, { warn }) {
   const seller = isObj(spec.seller) ? spec.seller : {};
   const buyer = isObj(spec.buyer) ? spec.buyer : {};
   for (const [who, party] of [['seller', seller], ['buyer', buyer]]) {
-    if (party.gstin) { const g = checkGstin(party.gstin); if (!g.valid) warn(`${who}.gstin`, `${g.problem}; printed as written`); }
+    if (party.gstin && !PLACEHOLDER.some((re) => re.test(party.gstin))) { const g = checkGstin(party.gstin); if (!g.valid) warn(`${who}.gstin`, `${g.problem}; printed as written`); }
   }
   const usesGst = (spec.gst ?? 0) > 0 || (Array.isArray(spec.items) && spec.items.some((x) => (x?.gst ?? 0) > 0));
   if (usesGst) {
     const s = resolveState(seller);
     const b = resolveState({ state: spec.place_of_supply ?? buyer.state, gstin: buyer.gstin });
-    if (!seller.gstin) warn('seller.gstin', 'GST is charged but the seller has no GSTIN; add it for a valid tax invoice');
+    if (!seller.gstin) warn('seller.gstin', 'GST is charged but the seller has no GSTIN, which a tax invoice needs; ask the user for it (or render now and add it later)');
     if (!s) warn('seller.state', 'seller state unknown; add "state" or a GSTIN so CGST/SGST vs IGST is correct (assumed same state as buyer)');
     if (!b) warn('buyer.state', 'buyer state / place of supply unknown; assumed same state as seller (CGST + SGST)');
   }

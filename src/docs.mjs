@@ -64,7 +64,7 @@ const BLOCK_REF = [
 
 const SLIDE_REF = [
   '## Slide layouts (each slide: { "layout": …, fields })',
-  ...Object.entries(SLIDE_LAYOUTS).map(([k, d]) => `  ${k.padEnd(11)} needs ${d.required.join(', ')}${d.optional.length ? `; optional ${d.optional.join(', ')}` : ''}`),
+  ...Object.entries(SLIDE_LAYOUTS).map(([k, d]) => `  ${k.padEnd(11)} needs ${d.required.join(', ')}${d.optional.length ? `; optional ${d.optional.join(', ')}` : ''}${k === 'two-column' ? ' — left/right: { "heading": "…", "bullets": ["…"] }' : ''}`),
   '  Any slide may have "notes" (speaker notes). Keep 3-6 bullets per slide; more continue on a new slide automatically (same for long tables, timelines and teams).',
   '  Images: a file path relative to the spec, or an https URL. Output: pptx (editable, native charts), pdf, png (one per slide).',
 ].join('\n');
@@ -77,6 +77,8 @@ const SHEET_REF = [
   `  Column types: ${COLUMN_TYPES.join(', ')}. A column key is its header in lower case with _ (e.g. "Unit Price" → [unit_price]).`,
   '  Formulas use column keys in brackets: [qty] * [rate], ROUND([total] * 0.18, 2), IF([qty] > 10, "bulk", "single"),',
   '  [total:sum] for a whole column (sum, avg, min, max, count), [OtherSheet!total:sum] for another sheet. Never write cell addresses like B2.',
+  '  One cell can have its own formula: write the value as "=…". A summary sheet with a different total per row:',
+  '    "columns": ["Label", { "header": "Amount", "type": "money" }], "rows": [ { "label": "Total sales", "amount": "=[Sales!amount:sum]" }, { "label": "Total GST", "amount": "=[Sales!gst:sum]" } ]',
   '  Optional chart per sheet: "chart": { "chart": "column", "labels": "item", "values": ["total"] } (placed next to the table in Excel and below it in the PDF).',
 ].join('\n');
 

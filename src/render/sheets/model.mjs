@@ -5,6 +5,8 @@ import { compileFormula, evaluateFormula, formulaOrder, parseRefs, findColumn, c
 import { round2 } from '../../layout/locale.mjs';
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+/** A single cell's own formula, written in a row as "=[Income!planned:sum] - [Expenses!planned:sum]". */
+export const isCellFormula = (v) => typeof v === 'string' && /^=\s*\S/.test(v);
 const TOTAL_FN = { sum: (a) => a.reduce((s, v) => s + v, 0), avg: (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0), min: (a) => (a.length ? Math.min(...a) : 0), max: (a) => (a.length ? Math.max(...a) : 0), count: (a) => a.length };
 
 /** Title rows above the header: title, then a subtitle line. */
@@ -18,7 +20,8 @@ function titleRows(spec, sheet, index) {
 /** Order sheets so a sheet is computed after the sheets its formulas read. */
 function sheetOrder(sheets) {
   const names = sheets.map((s) => s.name);
-  const deps = new Map(sheets.map((s) => [s.name, new Set((s.columns || []).flatMap((c) => (c.formula ? parseRefs(c.formula).filter((r) => r.sheet).map((r) => names.find((n) => slug(n) === slug(r.sheet))) : [])).filter((n) => n && n !== s.name))]));
+  const exprs = (s) => [...(s.columns || []).map((c) => c.formula).filter(Boolean), ...(s.rows || []).flatMap((r) => Object.values(r || {}).filter(isCellFormula).map((v) => v.slice(1)))];
+  const deps = new Map(sheets.map((s) => [s.name, new Set(exprs(s).flatMap((f) => parseRefs(f).filter((r) => r.sheet).map((r) => names.find((n) => slug(n) === slug(r.sheet)))).filter((n) => n && n !== s.name))]));
   const out = [], seen = new Set();
   const visit = (n, stack = new Set()) => { if (seen.has(n) || stack.has(n)) return; stack.add(n); for (const d of deps.get(n) || []) visit(d, stack); seen.add(n); out.push(n); };
   names.forEach((n) => visit(n));
@@ -50,6 +53,7 @@ export function buildWorkbook(spec) {
     for (const key of order) {
       const col = m.columns.find((c) => c.key === key);
       m.rows.forEach((row, i) => {
+        if (isCellFormula(row[key])) return; // this row has its own formula for the column
         const excelRow = m.firstRow + i;
         // Stored formulas have no leading "=" (the XLSX format; Excel reports a broken file otherwise).
         m.formulas[i][key] = compileFormula(col.formula, { columns: m.columns, row: excelRow, firstRow: m.firstRow, lastRow: m.lastRow, sheetName: m.name, sheets: sheetsCtx }).replace(/^=/, '');
@@ -65,6 +69,25 @@ export function buildWorkbook(spec) {
         row[key] = typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v;
       });
     }
+    // Cell formulas (a row value starting with "="), after the column formulas they may read.
+    m.rows.forEach((row, i) => {
+      for (const col of m.columns) {
+        const raw = row[col.key];
+        if (!isCellFormula(raw)) continue;
+        const expr = raw.trim().slice(1);
+        m.formulas[i][col.key] = compileFormula(expr, { columns: m.columns, row: m.firstRow + i, firstRow: m.firstRow, lastRow: m.lastRow, sheetName: m.name, sheets: sheetsCtx }).replace(/^=/, '');
+        const env = {
+          cell: (k) => { const c = m.columns[findColumn(m.columns, k)]; const v = c ? row[c.key] : undefined; return v === undefined || isCellFormula(v) ? 0 : v; },
+          column: (sheet, k) => (sheet && slug(sheet) !== slug(m.name) ? columnValues(byName[Object.keys(byName).find((n) => slug(n) === slug(sheet))], k) : columnValues(m, k)),
+          onProblem: (kind, detail) => {
+            const p = (m.problems[col.key] ||= { div0: [], unsupported: null });
+            if (kind === 'div0') { if (!p.div0.includes(i)) p.div0.push(i); } else p.unsupported = detail;
+          },
+        };
+        const v = evaluateFormula(expr, env);
+        row[col.key] = typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v;
+      }
+    });
     // Totals row.
     for (const [key, fn] of Object.entries(spec.template === 'attendance' ? {} : (sheets[m.index].totals || {}))) {
       const ci = m.columns.findIndex((c) => c.key === key);

@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { render } from '../src/render/index.mjs';
-import { validateSpec } from '../src/schema/validate.mjs';
+import { validateSpec, validateFile, loadSpec } from '../src/schema/validate.mjs';
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 import { runTool } from '../src/tools.mjs';
 import { findChrome, findOptional } from '../src/deps/locate.mjs';
 
@@ -105,4 +107,66 @@ test('real-app preview opens the Word file in LibreOffice', { skip: skip || (fin
   assert.equal(r.ok, true, r.text);
   assert.match(r.text, /Word file opens in LibreOffice: 1 page/);
   if (findOptional().pdftoppm) assert.ok(r.imageFile && fs.existsSync(r.imageFile));
+});
+
+// ── Phase 9: fixes from the free-model evaluation ─────────────────────────
+
+test('spec written inside a ```json fence (or with a line of text around it) still loads', () => {
+  const f = path.join(dir, 'fenced.json');
+  fs.writeFileSync(f, 'Here is the spec:\n```json\n{ "template": "note", "title": "x", "blocks": [{ "type": "paragraph", "text": "y" }] }\n```\n');
+  assert.equal(validateFile(f).ok, true);
+  fs.writeFileSync(f, 'Spec: { "template": "note", "title": "x", "blocks": [] } done');
+  assert.equal(loadSpec(f).template, 'note');
+});
+
+test('placeholders and the example\'s sample details are flagged as details to ask the user for', async () => {
+  const r = validateSpec({ template: 'invoice', seller: { name: 'Gupta Electricals', gstin: 'Your GSTIN', phone: '+91 98290 00000' }, buyer: { name: 'Mehta' }, items: [{ name: 'x', qty: 1, rate: 10, gst: 18 }], payment: { account: '50200012345678' }, notes: '[Add delivery notes]' });
+  const msgs = r.warnings.map((w) => `${w.path}: ${w.message}`).join('\n');
+  assert.match(msgs, /seller\.gstin: "Your GSTIN" looks like a placeholder/);
+  assert.match(msgs, /notes: "\[Add delivery notes\]" looks like a placeholder/);
+  assert.match(msgs, /seller\.phone: .*template example's sample phone/);
+  assert.match(msgs, /payment\.account: .*sample account/);
+  assert.ok(!/GSTIN must be 15/.test(msgs), 'no second warning about the placeholder GSTIN format');
+  const f = path.join(dir, 'ph.json');
+  fs.writeFileSync(f, JSON.stringify({ template: 'note', title: 'x', blocks: [{ type: 'paragraph', text: '[Add contact details]' }] }));
+  const t = await runTool('doc_validate', { spec: f });
+  assert.match(t.text, /detail\(s\) to get from the user before rendering/);
+  // The example itself is not "copied sample data".
+  assert.deepEqual(validateFile(path.join(ROOT, 'examples', 'invoice.json')).warnings, []);
+});
+
+test('invoice: number and date default; "gst": true is understood when every item has a rate', () => {
+  const r = validateSpec({ template: 'invoice', seller: { name: 'A', gstin: '08AAKFS1234M1ZX' }, buyer: { name: 'B' }, items: [{ name: 'x', qty: 1, rate: 10, gst: 18 }], gst: true });
+  assert.equal(r.ok, true, JSON.stringify(r.errors));
+  assert.match(r.spec.number, /^INV-\d{8}-01$/);
+  assert.match(r.spec.date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(r.spec.gst, undefined);
+  assert.equal(validateSpec({ template: 'invoice', seller: { name: 'A' }, buyer: { name: 'B' }, items: [{ name: 'x', qty: 1, rate: 10 }], gst: false }).spec.gst, 0);
+});
+
+test('two-column slide: short first items become the column headings', () => {
+  const r = validateSpec({ template: 'custom-deck', slides: [{ layout: 'two-column', title: 'Risks', left: ['Risk', 'Rate limits'], right: ['Next steps', 'Release', 'Hire'] }] });
+  assert.deepEqual(r.spec.slides[0].left, { heading: 'Risk', bullets: ['Rate limits'] });
+  assert.equal(r.spec.slides[0].right.heading, 'Next steps');
+});
+
+test('summary rows: "<column>_formula" becomes that row\'s own formula; same-for-every-row column formula is warned', async () => {
+  const sheets = (summaryRows, formula) => [
+    { name: 'Sales', columns: [{ key: 'item' }, { key: 'amount', type: 'money' }, { key: 'gst', type: 'money', formula: '[amount] * 0.18' }], rows: [{ item: 'a', amount: 100 }, { item: 'b', amount: 50 }] },
+    { name: 'Summary', columns: [{ key: 'label' }, { key: 'amount', type: 'money', ...(formula ? { formula } : {}) }], rows: summaryRows },
+  ];
+  const f = path.join(dir, 'sum.json');
+  fs.writeFileSync(f, JSON.stringify({ template: 'custom-sheet', title: 'x', sheets: sheets([{ label: 'Sales' }, { label: 'GST', amount_formula: '[Sales!gst:sum]' }], '[Sales!amount:sum]') }));
+  const r = await render(f, { preview: true });
+  assert.match(r.summary, /GST \| ₹27\.00/);
+  assert.match(r.summary, /Sales \| ₹150\.00/);
+  const w = validateSpec({ template: 'custom-sheet', title: 'x', sheets: sheets([{ label: 'Sales' }, { label: 'GST' }], '[Sales!amount:sum]') }).warnings;
+  assert.ok(w.some((x) => /every row gets the same value/.test(x.message)), JSON.stringify(w));
+});
+
+test('image text squeezed out by the layout is reported (offer: long headline + subhead + validity all shown)', { skip }, async () => {
+  const ok = await render(write({ template: 'offer', discount: '25% OFF', headline: 'दिवाली की शुभकामनाएँ — Happy Diwali', subhead: '25% off on all mithai — सभी मिठाई पर 25% छूट', validity: 'Till 12 Nov', cta: 'Order on WhatsApp: 98290 11223' }), { preview: true });
+  assert.deepEqual(ok.issues.filter((i) => i.severity === 'error'), []);
+  const bad = await preview({ template: 'offer', discount: '25% OFF', headline: 'Big sale', subhead: 'word '.repeat(220), validity: 'Till 12 Nov' });
+  assert.ok(find(bad, /subhead.*(cut off|not shown|outside)|outside the image/), JSON.stringify(bad));
 });

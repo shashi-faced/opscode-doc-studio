@@ -1,6 +1,6 @@
 {
   "name": "@opscode/doc-studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opscode Document Studio agent: one JSON spec to PDF, Word, Excel, PowerPoint, images, HTML, Markdown and text.",
   "type": "module",
   "bin": {
