@@ -1,0 +1,30 @@
+{
+  "template": "invoice",
+  "output": ["pdf", "docx"],
+  "file": "out/invoice-INV-2026-041",
+  "brand": { "name": "Sharma Sweets", "color": "#c2410c", "tagline": "Pure ghee mithai since 1978" },
+  "number": "INV-2026-041",
+  "date": "2026-11-12",
+  "due": "2026-11-27",
+  "seller": {
+    "name": "Sharma Sweets",
+    "address": "12 Johari Bazaar, Jaipur, Rajasthan 302003",
+    "gstin": "08AAKFS1234M1ZX",
+    "phone": "+91 98290 00000",
+    "email": "orders@sharmasweets.in"
+  },
+  "buyer": {
+    "name": "Gupta Caterers Pvt Ltd",
+    "address": "45 Lajpat Nagar, New Delhi 110024",
+    "gstin": "07AACCG5678K1Z5"
+  },
+  "items": [
+    { "name": "Kaju Katli", "hsn": "1704", "qty": 4, "unit": "kg", "rate": 950, "gst": 5 },
+    { "name": "Rasgulla (tin)", "hsn": "2106", "qty": 10, "unit": "pcs", "rate": 280, "gst": 5 },
+    { "name": "Gift box packing", "hsn": "4819", "qty": 14, "unit": "pcs", "rate": 45, "gst": 18 }
+  ],
+  "payment": { "upi": "sharmasweets@okhdfc", "bank": "HDFC Bank, Johari Bazaar", "account": "50200012345678", "ifsc": "HDFC0001234", "terms": "Due in 15 days" },
+  "notes": "Thank you for your order!",
+  "terms": ["Goods once sold will not be taken back.", "Subject to Jaipur jurisdiction."],
+  "signature": { "name": "Ramesh Sharma", "role": "Authorised Signatory" }
+}

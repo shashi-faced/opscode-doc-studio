@@ -1,0 +1,13 @@
+{
+  "template": "timesheet",
+  "output": ["xlsx", "csv"],
+  "title": "Timesheet",
+  "person": "Priya Nair",
+  "period": "Week of 2 Nov 2026",
+  "rows": [
+    { "date": "2026-11-02", "project": "Document Studio", "task": "Spreadsheet engine", "hours": 6.5 },
+    { "date": "2026-11-03", "project": "Document Studio", "task": "Excel formatting and tests", "hours": 7 },
+    { "date": "2026-11-04", "project": "Video Studio", "task": "Bug fixes", "hours": 3 },
+    { "date": "2026-11-04", "project": "Hiring", "task": "Interviews", "hours": 2.5 }
+  ]
+}

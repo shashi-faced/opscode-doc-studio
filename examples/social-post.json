@@ -1,0 +1,12 @@
+{
+  "template": "social-post",
+  "output": ["png", "jpg"],
+  "size": "instagram-post",
+  "theme": "bold",
+  "brand": { "name": "Opscode", "color": "#4f6ef2", "accent": "#8b5cf6" },
+  "kicker": "New in the Agent Store",
+  "headline": "Make any document with *one prompt*",
+  "subhead": "Invoices, resumes, Excel sheets, slides and posters",
+  "badge": "FREE",
+  "cta": "Download Opscode Agent · opscode.ai"
+}

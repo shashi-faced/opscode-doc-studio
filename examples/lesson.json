@@ -1,0 +1,101 @@
+{
+  "template": "lesson",
+  "output": [
+    "pptx",
+    "pdf"
+  ],
+  "title": "Photosynthesis",
+  "theme": "modern",
+  "brand": {
+    "name": "Class 7 Science · Sunrise School",
+    "color": "#15803d"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "title": "How plants make *food*",
+      "subtitle": "Photosynthesis — Class 7 Science",
+      "date": "Chapter 1 · Week 2"
+    },
+    {
+      "layout": "bullets",
+      "title": "Learning objectives",
+      "bullets": [
+        "Explain what photosynthesis is",
+        "Name the inputs and outputs",
+        "Describe the role of chlorophyll and sunlight"
+      ],
+      "notes": "Ask students what they ate for breakfast and where that food came from."
+    },
+    {
+      "layout": "section",
+      "title": "What goes in, what comes out",
+      "subtitle": "The recipe plants follow every day"
+    },
+    {
+      "layout": "two-column",
+      "title": "Inputs and outputs",
+      "left": {
+        "heading": "Inputs",
+        "bullets": [
+          "Sunlight",
+          "Water (from roots)",
+          "Carbon dioxide (from air)"
+        ]
+      },
+      "right": {
+        "heading": "Outputs",
+        "bullets": [
+          "Glucose (food for the plant)",
+          "Oxygen (released into air)"
+        ]
+      }
+    },
+    {
+      "layout": "table",
+      "title": "Parts of a leaf and their jobs",
+      "columns": [
+        "Part",
+        "Job"
+      ],
+      "rows": [
+        [
+          "Chlorophyll",
+          "Traps sunlight"
+        ],
+        [
+          "Stomata",
+          "Lets carbon dioxide in and oxygen out"
+        ],
+        [
+          "Veins",
+          "Carry water and food"
+        ],
+        [
+          "Upper surface",
+          "Faces the sun"
+        ]
+      ]
+    },
+    {
+      "layout": "quote",
+      "quote": "The leaf is the kitchen of the plant.",
+      "author": "Science textbook"
+    },
+    {
+      "layout": "bullets",
+      "title": "Quick quiz",
+      "bullets": [
+        "Which gas do plants take in?",
+        "Where does the water come from?",
+        "What makes leaves green?"
+      ]
+    },
+    {
+      "layout": "closing",
+      "title": "Homework",
+      "subtitle": "Draw a leaf and label chlorophyll, stomata and veins",
+      "contact": "Due Friday"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "template": "infographic",
+  "output": ["png"],
+  "theme": "modern",
+  "brand": { "name": "Opscode", "color": "#4f6ef2" },
+  "title": "How Document Studio works",
+  "subtitle": "Small AI models, professional documents",
+  "items": [
+    { "value": "1", "label": "Pick a template", "text": "Invoice, resume, deck, budget, post…", "icon": "layout" },
+    { "value": "2", "label": "Fill one JSON", "text": "The model copies an example", "icon": "pencil" },
+    { "value": "3", "label": "Engine checks", "text": "Errors come with exact fixes", "icon": "shield" },
+    { "value": "4", "label": "Get your files", "text": "PDF, Word, Excel, PowerPoint, PNG", "icon": "download" }
+  ],
+  "source": "opscode.ai"
+}

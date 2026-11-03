@@ -1,0 +1,14 @@
+{
+  "template": "expense-claim",
+  "output": ["xlsx", "pdf"],
+  "title": "Expense Claim",
+  "employee": "Rohan Das",
+  "period": "October 2026",
+  "brand": { "name": "Opscode Technologies", "color": "#4f6ef2" },
+  "rows": [
+    { "date": "2026-10-04", "category": "Travel", "description": "Cab to client office (Whitefield)", "amount": 640, "receipt": true },
+    { "date": "2026-10-04", "category": "Meals", "description": "Lunch with client team", "amount": 1850, "receipt": true },
+    { "date": "2026-10-11", "category": "Travel", "description": "Flight Bengaluru → Jaipur", "amount": 5420, "receipt": true },
+    { "date": "2026-10-12", "category": "Stay", "description": "Hotel, 1 night", "amount": 3200, "receipt": false }
+  ]
+}

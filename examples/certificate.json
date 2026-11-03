@@ -1,0 +1,15 @@
+{
+  "template": "certificate",
+  "output": ["pdf", "png"],
+  "theme": "elegant",
+  "brand": { "name": "Jaipur Coding Club", "color": "#7c2d12" },
+  "heading": "Certificate of Participation",
+  "recipient": "Kavya Agarwal",
+  "achievement": "for participating in the 48-hour AI Hackathon held at JECRC University, Jaipur.",
+  "date": "2026-11-09",
+  "id": "JCC-HACK-2026-117",
+  "signatures": [
+    { "name": "Dr. Sunil Rathore", "role": "Event Chair" },
+    { "name": "Neha Joshi", "role": "Club President" }
+  ]
+}

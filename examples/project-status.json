@@ -1,0 +1,126 @@
+{
+  "template": "project-status",
+  "output": [
+    "pptx",
+    "pdf"
+  ],
+  "title": "Document Studio — status",
+  "theme": "corporate",
+  "brand": {
+    "name": "Opscode"
+  },
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Document Studio",
+      "subtitle": "Project status · Week 45",
+      "date": "3 Nov 2026"
+    },
+    {
+      "layout": "stats",
+      "title": "Progress",
+      "stats": [
+        {
+          "value": "4 / 9",
+          "label": "phases done"
+        },
+        {
+          "value": "41",
+          "label": "automated tests"
+        },
+        {
+          "value": "92/92",
+          "label": "formulas verified"
+        }
+      ],
+      "caption": "On track for the v0.2 release"
+    },
+    {
+      "layout": "timeline",
+      "title": "Milestones",
+      "steps": [
+        {
+          "label": "P1",
+          "text": "Specs and validation"
+        },
+        {
+          "label": "P2",
+          "text": "PDF and images"
+        },
+        {
+          "label": "P3",
+          "text": "Excel and CSV"
+        },
+        {
+          "label": "P4",
+          "text": "PowerPoint"
+        },
+        {
+          "label": "P5",
+          "text": "Word"
+        }
+      ]
+    },
+    {
+      "layout": "table",
+      "title": "Open tasks",
+      "columns": [
+        "Task",
+        "Owner",
+        "Due"
+      ],
+      "rows": [
+        [
+          "PowerPoint layouts",
+          "Priya",
+          "5 Nov"
+        ],
+        [
+          "Word renderer",
+          "Ravi",
+          "12 Nov"
+        ],
+        [
+          "Free-model eval",
+          "Asha",
+          "19 Nov"
+        ]
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Tests passing",
+      "chart": "line",
+      "labels": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "series": [
+        {
+          "name": "Tests",
+          "values": [
+            26,
+            33,
+            41,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Risks",
+      "bullets": [
+        "Fonts may differ in PowerPoint if Poppins/Hind are not installed",
+        "Free models can be rate-limited during evaluation"
+      ]
+    },
+    {
+      "layout": "closing",
+      "title": "Questions?",
+      "contact": "docs@opscode.ai"
+    }
+  ]
+}

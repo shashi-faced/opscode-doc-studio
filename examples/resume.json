@@ -1,0 +1,21 @@
+{
+  "template": "resume",
+  "output": ["pdf", "docx"],
+  "theme": "modern",
+  "name": "Priya Nair",
+  "headline": "Software Engineer · React, Node.js, TypeScript",
+  "contact": { "email": "priya.nair@example.com", "phone": "+91 98765 43210", "location": "Bengaluru", "linkedin": "linkedin.com/in/priyanair", "github": "github.com/priyanair" },
+  "summary": "Full-stack engineer with 3 years of experience building fast web apps used by over 2 lakh users. Strong in React, Node.js and cloud deployment; enjoys turning slow pages into quick ones.",
+  "experience": [
+    { "role": "Software Engineer", "company": "Swiggy", "location": "Bengaluru", "start": "Jul 2024", "end": "Present", "points": ["Rebuilt the restaurant dashboard in React, cutting load time from 4.2 s to 1.1 s", "Led a team of 3 to ship order-tracking alerts used by 50,000 partners daily", "Added end-to-end tests that reduced production bugs by 35%"] },
+    { "role": "Associate Engineer", "company": "Infosys", "location": "Mysuru", "start": "Aug 2022", "end": "Jun 2024", "points": ["Built Node.js APIs for a banking client handling 1 crore requests a month", "Automated deployments with GitHub Actions, saving 6 hours a week"] }
+  ],
+  "education": [
+    { "degree": "B.Tech, Computer Science", "school": "NIT Calicut", "year": "2018–2022", "score": "CGPA 8.6" }
+  ],
+  "skills": ["React", "TypeScript", "Node.js", "PostgreSQL", "AWS", "Docker", "Testing (Jest, Playwright)"],
+  "projects": [
+    { "name": "KhataBook Lite", "description": "Offline-first expense tracker PWA with 10k+ installs.", "link": "github.com/priyanair/khata-lite" }
+  ],
+  "languages": ["English", "Hindi", "Malayalam"]
+}

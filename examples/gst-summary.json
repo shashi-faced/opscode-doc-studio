@@ -1,0 +1,12 @@
+{
+  "template": "gst-summary",
+  "output": ["xlsx"],
+  "title": "GST Summary",
+  "period": "October 2026",
+  "brand": { "name": "Sharma Sweets" },
+  "rows": [
+    { "invoice": "INV-2026-031", "date": "2026-10-03", "party": "Agarwal Family", "gstin": "", "taxable": 3900, "cgst": 97.5, "sgst": 97.5, "igst": 0 },
+    { "invoice": "INV-2026-034", "date": "2026-10-09", "party": "Hotel Clarks Amer", "gstin": "08AABCH1234K1Z2", "taxable": 18500, "cgst": 462.5, "sgst": 462.5, "igst": 0 },
+    { "invoice": "INV-2026-039", "date": "2026-10-21", "party": "Gupta Caterers Pvt Ltd", "gstin": "07AACCG5678K1Z5", "taxable": 7230, "cgst": 0, "sgst": 0, "igst": 443.4 }
+  ]
+}

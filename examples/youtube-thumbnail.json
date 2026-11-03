@@ -1,0 +1,8 @@
+{
+  "template": "youtube-thumbnail",
+  "output": ["png", "jpg"],
+  "theme": "bold",
+  "brand": { "color": "#dc2626", "accent": "#facc15" },
+  "headline": "Free AI agent that *codes*",
+  "badge": "2026"
+}

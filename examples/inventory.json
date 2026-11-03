@@ -1,0 +1,13 @@
+{
+  "template": "inventory",
+  "output": ["xlsx"],
+  "title": "Stock Register",
+  "brand": { "name": "Gupta Electricals" },
+  "rows": [
+    { "sku": "LED-9W", "item": "LED bulb 9W", "category": "Lighting", "qty": 140, "reorder": 50, "cost": 65 },
+    { "sku": "LED-TB", "item": "LED tube light 20W", "category": "Lighting", "qty": 32, "reorder": 40, "cost": 210 },
+    { "sku": "FAN-CL", "item": "Ceiling fan 1200mm", "category": "Fans", "qty": 12, "reorder": 10, "cost": 1650 },
+    { "sku": "SW-6A", "item": "Modular switch 6A", "category": "Switches", "qty": 600, "reorder": 200, "cost": 28 },
+    { "sku": "WR-1.5", "item": "Wire 1.5 sq mm (90 m)", "category": "Wires", "qty": 8, "reorder": 15, "cost": 1180 }
+  ]
+}

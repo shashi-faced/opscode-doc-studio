@@ -1,0 +1,18 @@
+{
+  "template": "pitch-deck",
+  "output": ["pptx", "pdf"],
+  "title": "Opscode Agent",
+  "theme": "modern",
+  "brand": { "name": "Opscode", "color": "#4f6ef2", "accent": "#8b5cf6", "website": "opscode.ai" },
+  "slides": [
+    { "layout": "title", "title": "Opscode Agent", "subtitle": "India's most powerful coding and personal AI agent" },
+    { "layout": "bullets", "title": "The problem", "bullets": ["Developers juggle 10+ tools to ship one feature", "AI assistants stop halfway and need constant nudging", "Good agents are expensive for Indian teams"] },
+    { "layout": "bullets", "title": "Our solution", "bullets": ["Many agents in one app: coding, chat, video, documents", "Runs tasks on your own computer and browser", "Works with free and low-cost AI models"] },
+    { "layout": "stats", "title": "Traction", "stats": [{ "value": "48k", "label": "active users" }, { "value": "32%", "label": "monthly growth" }, { "value": "4.8★", "label": "user rating" }] },
+    { "layout": "chart", "title": "Growth", "chart": "column", "labels": ["Jun", "Jul", "Aug", "Sep", "Oct"], "series": [{ "name": "Active users (thousands)", "values": [12, 18, 26, 37, 48] }] },
+    { "layout": "comparison", "title": "Plans", "options": [{ "name": "Free", "points": ["Coding + chat agents", "Free models"] }, { "name": "Pro ₹499/mo", "points": ["All Store agents", "Faster models", "Priority support"], "highlight": true }] },
+    { "layout": "timeline", "title": "Roadmap", "steps": [{ "label": "Q4 2026", "text": "Document Studio agent" }, { "label": "Q1 2027", "text": "Hindi voice control" }, { "label": "Q2 2027", "text": "Team workspaces" }] },
+    { "layout": "team", "title": "Team", "people": [{ "name": "Shashi Kumar", "role": "Founder & CEO" }, { "name": "Priya Nair", "role": "Head of Engineering" }] },
+    { "layout": "closing", "title": "Thank you", "subtitle": "Let's build India's agent platform together", "contact": "hello@opscode.ai" }
+  ]
+}

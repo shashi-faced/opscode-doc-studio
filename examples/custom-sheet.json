@@ -1,0 +1,96 @@
+{
+  "template": "custom-sheet",
+  "output": [
+    "xlsx"
+  ],
+  "title": "Event Budget",
+  "sheets": [
+    {
+      "name": "Costs",
+      "columns": [
+        {
+          "key": "item",
+          "header": "Item"
+        },
+        {
+          "key": "vendor",
+          "header": "Vendor"
+        },
+        {
+          "key": "qty",
+          "header": "Qty",
+          "type": "number"
+        },
+        {
+          "key": "rate",
+          "header": "Rate",
+          "type": "money"
+        },
+        {
+          "key": "cost",
+          "header": "Cost",
+          "type": "money",
+          "formula": "[qty] * [rate]"
+        }
+      ],
+      "rows": [
+        [
+          "Venue (per day)",
+          "Hotel Clarks",
+          2,
+          85000
+        ],
+        [
+          "Lunch (per plate)",
+          "Rajdhani Caterers",
+          220,
+          450
+        ],
+        [
+          "Stage & sound",
+          "Pink City Events",
+          1,
+          60000
+        ],
+        [
+          "Printed banners",
+          "Jaipur Print Hub",
+          12,
+          1200
+        ]
+      ],
+      "totals": {
+        "cost": "sum"
+      },
+      "freeze": true,
+      "chart": {
+        "chart": "column",
+        "labels": "item",
+        "values": [
+          "cost"
+        ],
+        "title": "Cost by item"
+      }
+    },
+    {
+      "name": "Summary",
+      "columns": [
+        {
+          "key": "label",
+          "header": "Label"
+        },
+        {
+          "key": "amount",
+          "header": "Amount",
+          "type": "money",
+          "formula": "[Costs!cost:sum]"
+        }
+      ],
+      "rows": [
+        [
+          "Total event cost"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "template": "sales-log",
+  "output": ["xlsx", "csv"],
+  "title": "Sales Register",
+  "period": "November 2026",
+  "brand": { "name": "Sharma Sweets" },
+  "rows": [
+    { "date": "2026-11-01", "invoice": "INV-2026-031", "customer": "Walk-in", "item": "Kaju Katli", "qty": 2, "rate": 950, "gst": 0.05 },
+    { "date": "2026-11-03", "invoice": "INV-2026-034", "customer": "Agarwal Family", "item": "Mixed mithai box", "qty": 6, "rate": 650, "gst": 0.05 },
+    { "date": "2026-11-08", "invoice": "INV-2026-039", "customer": "Gupta Caterers", "item": "Rasgulla (tin)", "qty": 40, "rate": 280, "gst": 0.05 },
+    { "date": "2026-11-12", "invoice": "INV-2026-041", "customer": "Gupta Caterers", "item": "Gift box packing", "qty": 14, "rate": 45, "gst": 0.18 }
+  ]
+}

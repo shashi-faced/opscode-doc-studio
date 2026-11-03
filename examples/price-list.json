@@ -1,0 +1,13 @@
+{
+  "template": "price-list",
+  "output": ["xlsx", "pdf"],
+  "title": "Price List 2026",
+  "brand": { "name": "Sharma Sweets", "color": "#c2410c" },
+  "rows": [
+    { "item": "Kaju Katli", "category": "Dry fruit sweets", "unit": "kg", "price": 950, "gst": 0.05 },
+    { "item": "Soan Papdi", "category": "Classic", "unit": "kg", "price": 420, "gst": 0.05 },
+    { "item": "Rasgulla", "category": "Bengali", "unit": "tin (1 kg)", "price": 280, "gst": 0.05 },
+    { "item": "Namkeen mix", "category": "Snacks", "unit": "kg", "price": 360, "gst": 0.12 },
+    { "item": "Gift box (premium)", "category": "Packing", "unit": "pc", "price": 45, "gst": 0.18 }
+  ]
+}

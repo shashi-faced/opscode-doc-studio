@@ -1,0 +1,14 @@
+{
+  "template": "receipt",
+  "output": ["pdf"],
+  "brand": { "name": "Sunrise Coaching Centre", "color": "#1d4ed8" },
+  "number": "RC-0291",
+  "date": "2026-11-05",
+  "from": "Ananya Verma (Class 10)",
+  "amount": 12500,
+  "for": "Tuition fee, November 2026",
+  "mode": "UPI",
+  "reference": "UPI ref 431298765012",
+  "seller": { "name": "Sunrise Coaching Centre", "address": "2nd floor, Sector 18, Noida, Uttar Pradesh 201301", "phone": "+91 99100 11223" },
+  "signature": { "name": "Meena Kapoor", "role": "Accounts" }
+}

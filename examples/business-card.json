@@ -1,0 +1,12 @@
+{
+  "template": "business-card",
+  "output": ["png", "pdf"],
+  "theme": "minimal",
+  "brand": { "name": "Nair Architects", "color": "#0f766e" },
+  "name": "Ar. Lakshmi Nair",
+  "role": "Principal Architect",
+  "phone": "+91 98470 12345",
+  "email": "lakshmi@nairarchitects.in",
+  "website": "nairarchitects.in",
+  "address": "MG Road, Kochi 682016"
+}

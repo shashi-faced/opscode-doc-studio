@@ -1,0 +1,43 @@
+{
+  "name": "@opscode/doc-studio",
+  "version": "0.1.0",
+  "description": "Opscode Document Studio agent: one JSON spec to PDF, Word, Excel, PowerPoint, images, HTML, Markdown and text.",
+  "type": "module",
+  "bin": {
+    "opscode-doc": "bin/opscode-doc.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "agent",
+    "fonts",
+    "vendor/engine.mjs",
+    "vendor/pdf.browser.js",
+    "vendor/versions.json",
+    "vendor/LICENSES.md",
+    "examples",
+    "README.md",
+    "plans"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "build:vendor": "node scripts/build-vendor.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.48.0"
+  },
+  "devDependencies": {
+    "docx": "^9.5.0",
+    "esbuild": "^0.25.0",
+    "exceljs": "^4.4.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "5.7.284",
+    "pptxgenjs": "^4.0.0",
+    "qrcode-generator": "^1.5.2"
+  },
+  "license": "MIT",
+  "author": "Opscode"
+}

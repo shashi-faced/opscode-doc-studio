@@ -1,0 +1,17 @@
+{
+  "template": "letter",
+  "output": ["pdf", "docx"],
+  "brand": { "name": "Opscode Technologies", "color": "#4f6ef2", "address": "HSR Layout, Bengaluru 560102", "website": "opscode.ai" },
+  "from": { "name": "Arjun Mehta", "address": "HSR Layout, Bengaluru 560102", "email": "arjun@opscode.ai" },
+  "to": { "name": "The HR Manager", "company": "Tata Consultancy Services", "address": "Whitefield, Bengaluru 560066" },
+  "date": "2026-11-12",
+  "subject": "Experience certificate for Rohan Das",
+  "salutation": "Dear Sir/Madam,",
+  "body": [
+    "This is to certify that Mr. Rohan Das worked with Opscode Technologies as a Senior Frontend Engineer from 1 June 2023 to 31 October 2026.",
+    "During his tenure he led the redesign of our agent workspace and mentored four junior engineers. He is sincere, hardworking and a pleasure to work with.",
+    "We wish him every success in his future endeavours."
+  ],
+  "closing": "Yours sincerely,",
+  "signature": { "name": "Arjun Mehta", "role": "Head of Engineering" }
+}

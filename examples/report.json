@@ -1,0 +1,33 @@
+{
+  "template": "report",
+  "output": ["pdf", "docx"],
+  "title": "Quarterly Business Review",
+  "subtitle": "Q2 FY 2026-27 (July–September)",
+  "author": "Finance & Strategy Team",
+  "date": "2026-10-10",
+  "brand": { "name": "Opscode Technologies", "color": "#4f6ef2" },
+  "summary": "Revenue grew *32%* over the previous quarter, driven by the launch of Video Studio and strong adoption in tier-2 cities. Costs stayed within budget.",
+  "sections": [
+    {
+      "heading": "Highlights",
+      "blocks": [
+        { "type": "stats", "items": [{ "value": "₹4.2 Cr", "label": "revenue" }, { "value": "32%", "label": "QoQ growth" }, { "value": "48k", "label": "active users" }] },
+        { "type": "bullets", "items": ["Launched Video Studio agent in the Agent Store", "Opened a support hub in Jaipur", "Signed 3 enterprise customers"] }
+      ]
+    },
+    {
+      "heading": "Revenue",
+      "blocks": [
+        { "type": "chart", "chart": "column", "title": "Monthly revenue (₹ lakh)", "labels": ["Jul", "Aug", "Sep"], "series": [{ "name": "Revenue", "values": [118, 139, 163] }] },
+        { "type": "table", "columns": ["Segment", "Revenue", "Share"], "rows": [["Individual", 23500000, "56%"], ["Teams", 12600000, "30%"], ["Enterprise", 5900000, "14%"]], "money": ["Revenue"], "total": true }
+      ]
+    },
+    {
+      "heading": "Risks and next steps",
+      "blocks": [
+        { "type": "callout", "tone": "warning", "text": "Free-model rate limits slowed some long tasks; retries with backoff are now in place." },
+        { "type": "numbered", "items": ["Release Document Studio agent", "Expand Hindi voice and UI", "Hire 2 support engineers"] }
+      ]
+    }
+  ]
+}

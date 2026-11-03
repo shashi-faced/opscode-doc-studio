@@ -1,0 +1,11 @@
+{
+  "template": "offer",
+  "output": ["png", "jpg"],
+  "theme": "festive",
+  "brand": { "name": "Sharma Sweets", "color": "#c2410c", "accent": "#f59e0b", "phone": "+91 98290 00000" },
+  "discount": "30% OFF",
+  "headline": "Diwali mithai boxes — दिवाली की शुभकामनाएँ",
+  "subhead": "Kaju katli, soan papdi, gift hampers",
+  "validity": "Till 15 Nov",
+  "cta": "Order on WhatsApp: 98290 00000"
+}

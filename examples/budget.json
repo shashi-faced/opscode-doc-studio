@@ -1,0 +1,66 @@
+{
+  "template": "budget",
+  "output": [
+    "xlsx"
+  ],
+  "title": "Household Budget",
+  "period": "November 2026",
+  "rows": [
+    {
+      "category": "Salary",
+      "type": "Income",
+      "planned": 95000,
+      "actual": 95000
+    },
+    {
+      "category": "Freelance",
+      "type": "Income",
+      "planned": 15000,
+      "actual": 22000
+    },
+    {
+      "category": "Rent",
+      "type": "Expense",
+      "planned": 28000,
+      "actual": 28000
+    },
+    {
+      "category": "Groceries",
+      "type": "Expense",
+      "planned": 12000,
+      "actual": 13650
+    },
+    {
+      "category": "Electricity & internet",
+      "type": "Expense",
+      "planned": 4500,
+      "actual": 4120
+    },
+    {
+      "category": "School fees",
+      "type": "Expense",
+      "planned": 9000,
+      "actual": 9000
+    },
+    {
+      "category": "SIP (mutual funds)",
+      "type": "Expense",
+      "planned": 20000,
+      "actual": 20000
+    },
+    {
+      "category": "Eating out",
+      "type": "Expense",
+      "planned": 5000,
+      "actual": 7300
+    }
+  ],
+  "chart": {
+    "chart": "bar",
+    "labels": "category",
+    "values": [
+      "planned",
+      "actual"
+    ]
+  }
+}

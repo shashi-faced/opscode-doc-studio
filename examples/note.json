@@ -1,0 +1,11 @@
+{
+  "template": "note",
+  "output": ["md", "docx"],
+  "title": "Team offsite plan",
+  "blocks": [
+    { "type": "heading", "text": "Team offsite — Udaipur", "level": 1 },
+    { "type": "paragraph", "text": "We leave on *Friday 20 Nov* by the 6:15 AM Chetak Express and return Sunday night." },
+    { "type": "bullets", "items": ["Pack warm clothes", "Carry ID for hotel check-in", "Budget: ₹6,000 per person"] },
+    { "type": "table", "columns": ["Day", "Plan"], "rows": [["Fri", "City Palace, Lake Pichola boat ride"], ["Sat", "Planning workshop, team dinner"], ["Sun", "Sajjangarh, return"]] }
+  ]
+}

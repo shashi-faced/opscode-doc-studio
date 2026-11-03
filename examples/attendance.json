@@ -1,0 +1,10 @@
+{
+  "template": "attendance",
+  "output": ["xlsx"],
+  "title": "Class 8-B Attendance",
+  "class": "8-B",
+  "month": "November",
+  "year": 2026,
+  "people": ["Aarav Sharma", "Diya Patel", "Ishaan Khan", "Meera Iyer", "Rohit Yadav", "Sana Qureshi"],
+  "holidays": [1, 8]
+}
